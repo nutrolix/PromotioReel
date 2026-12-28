@@ -1,0 +1,6 @@
+{
+  "name": "PromotionReel",
+  "description": "India's cash-only micro-creator & brand promotion reel marketplace with private video review, escrow protection, and brand-approved reel discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

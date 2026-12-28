@@ -1,0 +1,243 @@
+Act as a Principal Full-Stack Architect, Product Designer, and Senior React/TypeScript Engineer. Build a complete, brand-level, production-structured web application (mobile-first PWA ready) called "PromotionReel" (domain: promotionreel.com) — India's cash-only micro-creator & brand promotion reel marketplace + private video review + brand-approved public reel discovery community.
+
+IMPORTANT CORE ARCHITECTURE:
+- Build ONE unified web application containing 3 role-based experiences inside the same app:
+  1. Creator Panel
+  2. Brand Owner Panel
+  3. Protected Super Admin Panel (/admin)
+- A single user account can sign up as either Creator or Brand Owner during onboarding, and can also safely switch roles or activate a secondary profile from Settings (while keeping strict role guards and KYC gates per role).
+- Admin Panel must be strictly protected behind an Admin role check (provide a subtle "Demo Role Switcher" drawer in development/preview mode ONLY so I can test Creator, Brand Owner, and Admin views seamlessly without manual DB edits, and clearly label where real backend auth must enforce permissions in production).
+
+==================================================
+1. BRAND IDENTITY, DESIGN SYSTEM & RESPONSIVENESS
+==================================================
+- Brand Name: PromotionReel | Domain: promotionreel.com
+- Positioning Tagline: "Verified Reels. Real Cash Deals. Escrow Protected."
+- Aesthetic: Clean, high-trust modern creator-fintech brand (inspired by Stripe clarity + Linear sharpness + Instagram Reels vertical immersion). Light crisp workspace for Dashboards, Brand Briefs & Admin Panel; sleek dark immersive viewer for the Public Reel Scroll Feed.
+- Color Palette:
+  - Primary Brand Accent: Deep Indigo/Violet (#4F46E5) transitioning to Electric Coral/Rose (#F43F5E) subtly on key creator CTAs & active badges
+  - Success/Escrow Safe: Emerald (#10B981)
+  - Warning/Under Review: Amber (#F59E0B)
+  - Dispute/Alert: Rose Red (#E11D48)
+  - Surfaces (Dashboard): Pure White (#FFFFFF), Soft Slate (#F8FAFC), Borders (#E2E8F0)
+  - Surfaces (Reel Feed): True Dark (#09090B) with translucent glass overlays
+- Typography: Clean geometric sans-serif (Plus Jakarta Sans / Inter), strict hierarchy, tabular-nums for all INR (₹) currency amounts, metrics, and ledgers.
+- Layout & PWA Readiness:
+  - Mobile-first: Sticky bottom navigation bar on mobile (< 768px) with safe-area padding, compact top header.
+  - Desktop: Clean collapsible left sidebar navigation + spacious content area.
+  - Full-height vertical scroll-snap (`100dvh`, `snap-y snap-mandatory`) for the Reel Discovery Feed on mobile and centered 9:16 phone-stage frame on desktop with side info panel.
+  - Include Web App Manifest meta cues, crisp SVG logo mark ("PromotionReel"), loading skeletons, empty states, toast notifications, and confirmation modals for every destructive or money-related action.
+- Language & Currency:
+  - Format all money in Indian Rupees (INR, ₹) using `en-IN` number formatting (e.g., ₹1,500, ₹12,000, ₹1,25,000).
+  - Add a simple UI Language toggle stub (`EN` | `HI`) in Settings/Header (default English, with key landing/nav labels ready for localization).
+
+==================================================
+2. PUBLIC LANDING PAGE & PUBLIC REEL DISCOVERY FEED
+==================================================
+A. Landing Page (accessible to logged-out visitors):
+- High-converting Hero section with dual primary CTAs: "Join as Creator (Free)" and "Hire Creators (Escrow Safe)" + secondary link "Explore Brand Reels".
+- Trust strip: "100% Cash Deals (No Barter)", "Verified Audience Metrics", "Escrow Payment Protection", "48-72h Auto-Release".
+- Interactive "How It Works" visual stepper for both sides (3 steps for Brands, 3 steps for Creators).
+- Split feature showcase comparing Local In-Store Visit Reels vs D2C Product Shipping Reels vs Digital UGC Ad Videos.
+- Preview grid of Top Brand-Approved Showcase Reels (click opens the interactive Reel Feed).
+- Transparent Fee Calculator widget (live slider showing Campaign Budget ₹500–₹50,000, Platform Commission %, GST on commission estimate, Net Creator Payout, Total Brand Payable).
+- FAQ accordion + Professional Footer containing links to modal pages: Privacy Policy, Terms of Service, Escrow & Refund Policy, Creator Agreement, and IT Rules Grievance Officer Contact placeholder.
+
+B. Brand-Approved Public Reel Discovery Feed (`/reels`):
+- This is NOT an open spam feed — only reels explicitly toggled "Approved & Public" by a Brand Owner (or curated by Admin) appear here.
+- Vertical 9:16 scroll-snap feed player with realistic smooth animated visual reel previews (use clean styled motion/animated canvas-like poster cards with play/pause, mute/unmute, and progress bar OR safe local/CC visual demo loops — ZERO broken external video links!).
+- Filter bar at top: All | Food & Cafe | Beauty & Skincare | Fashion | Tech & Gadgets | Repair & Local Services | Fitness | D2C Snacks, plus City filter & Deal Type chip.
+- Right-side vertical interaction rail (dark glass buttons):
+  - Like button (animated heart + live persisted count)
+  - Save / Bookmark button
+  - Share button (copies clean public reel link + shareable toast)
+  - View count badge
+  - **"Hire for Similar Reel" / "Request Quote" CTA button** (prominent highlighted button right near Like — opens pre-filled campaign inquiry/booking modal for Brands)
+  - Report / Flag button (opens moderation modal with reasons: Copyright/Audio, Misleading/Fake, Missing #ad Disclosure, Inappropriate Content, Spam -> sends directly into Admin Moderation Queue!)
+- Bottom caption overlay: Creator Display Name (first name/alias + Verified Badge), Niche, City, Starting Reel Price badge (e.g., "From ₹1,500"), Campaign Tag (e.g., "Approved for: BrewHouse Cafe"), `#ad / Paid Partnership` indicator.
+- CRITICAL ANTI-LEAKAGE RULE: NEVER show the creator's phone number, email, personal Instagram `@handle`, or external WhatsApp link on the public reel feed or public profile before a campaign booking is `Funded`.
+
+==================================================
+3. AUTHENTICATION, ONBOARDING & KYC/KYB GATES
+==================================================
+- Clean Auth modal/pages supporting Email or Mobile Number + OTP verification flow (simulated OTP `123456` with clear inline hint, abstracted behind `authService` ready for Firebase Auth).
+- Mandatory DPDP-style consent checkboxes on signup (Privacy Policy, Terms, Data Processing consent).
+- Post-signup Role Selection screen:
+  - "I'm a Creator / Reel Maker"
+  - "I'm a Brand / Local Business Owner"
+- Creator Onboarding Steps:
+  1. Profile details: Display name, City, State, Languages, Primary & Secondary Niches, Short bio, Avatar.
+  2. Social Verification & API Metrics UI: Connect Instagram / YouTube account button (simulated OAuth PKCE popup flow) that attaches a "Verified Metrics" badge and populates Real Followers, Average Reel Views, Engagement Rate %, Top Audience Cities, Age Split, and an Authenticity Score (0–100) warning badge for suspicious accounts. Clearly label as "Simulated OAuth Sync — connect Meta Graph API & YouTube Data API v3 in production."
+  3. Rate Card Setup: Toggle and set prices (₹) for: 1 Promotion Reel, 1 Story Set, 1 Instagram Collab Post, 1 Local Store Visit Reel, 1 Digital UGC Ad Video (no posting required), Turnaround Days, Revisions Included (default 2), Cash-Only badge.
+  4. Payout & KYC Gate: PAN Number format validation (`ABCDE1234F`) with warning banner that missing PAN triggers higher TDS (20% fallback placeholder), Account Holder Name, Bank Account + IFSC OR UPI ID verification status ("Pending Verification" -> enters Admin KYC Queue). Show locked payout state until KYC is Verified.
+- Brand Onboarding Steps:
+  1. Business Name, Business Type toggle (`Local Service Business` | `D2C Online Brand` | `Agency`), City/Locality, Industry Category, Website/Store link.
+  2. Optional GSTIN field (with format check & billing address for GST invoices) + Company logo.
+- Role Switching in Settings: Let users activate/switch to the alternate role profile cleanly without breaking existing bookings.
+
+==================================================
+4. CREATOR PANEL (`/creator/*`)
+==================================================
+Navigation: Dashboard | Explore Campaigns | My Orders | Upload & Private Share | Portfolio / Media Kit | Earnings & KYC | Messages | Settings
+
+Features:
+1. **Dashboard**: KPI cards (Total Earned, Held in Escrow, Pending Payouts, Active Orders, Profile Views, Portfolio Likes), Quick Action cards ("Create Private Review Link", "Update Rate Card", "Share Bio Link"), Upcoming Deadlines list, Action alerts (e.g., "KYC Pending", "Revision Requested").
+2. **Explore Campaigns (Brand Briefs)**: Browse open cash-only campaigns posted by brands. Filter by Deal Type (`Local Visit`, `D2C Shipping`, `Digital UGC`), City, Category, Budget range. Apply modal with custom pitch, proposed rate, and delivery timeline.
+3. **Upload & Private Review Link Studio (Standalone Utility / Single-Player Value)**:
+   - Even without an active marketplace order, creators can upload a draft promo reel video (enforce/validate file picker with UI guidelines: MP4/MOV, max 60 sec, max 720p compressed preview notice for bandwidth savings). Store preview metadata & object URL/demo state cleanly.
+   - Generate a unique **Private Brand Review Link** (e.g., `promotionreel.com/review/pr-x8k2m`) with optional 4-digit PIN/OTP protection and "Download Watermarked Preview Only" toggle so brands can review without Google Drive or WhatsApp compression!
+   - Creators can also mark a portfolio reel as "Request Showcase Approval" or toggle whether completed brand-approved reels appear on their Portfolio Media Kit.
+4. **Public Portfolio / Media Kit Link Builder**:
+   - Auto-generated clean shareable profile page (`promotionreel.com/c/username`) with Verified Reach badge, Authenticity Score, Niche/City, Rate Card, and Approved Reels grid. Useful for creators to put in their social bio even before getting brand orders. Includes "Copy Bio Link" button and theme preview.
+5. **My Orders & Deliverable Workspace**:
+   - Visual status pipeline tracking every campaign state.
+   - Upload Draft Video -> Brand reviews -> Handle Revision Notes (shows remaining free revisions) -> Submit Final Live Post URL -> Mandatory **ASCI Compliance Checklist** ("Video includes Paid Partnership / #ad tag", "No copyrighted unlicensed audio", "Brand brief points covered").
+   - Visible **Auto-Approve Countdown Timer** (e.g., "47h 20m left before automatic approval & escrow release") once submitted for review.
+   - Raise Dispute button with evidence notes & screenshot upload attachment UI.
+6. **Earnings, Wallet & Tax Ledger**:
+   - Visual breakdown: Available for Payout, Held in Escrow, Pending Auto-Release, Lifetime Paid.
+   - Detailed transaction table per Order ID: Gross Campaign Fee, Platform Commission %, TDS Estimate (calculated strictly on taxable fee excluding GST), GST note, Net Payout, Payout Status, UPI/Bank Ref ID, Downloadable/Printable Statement preview modal.
+   - KYC & Tax Info tab showing PAN status, UPI/Bank status, and option to add optional GSTIN if registered.
+
+==================================================
+5. BRAND OWNER PANEL (`/brand/*`)
+==================================================
+Navigation: Dashboard | Discover Creators | Post Campaign | Campaigns & Orders | Private Review Studio | Saved & Collections | Payments & Invoices | Messages | Settings
+
+Features:
+1. **Dashboard**: KPI cards (Active Campaigns, Locked in Escrow, Pending Video Reviews, Total Approved Reels, Estimated Total Reach), Pending Action Queue ("Review Draft", "Toggle Public", "Submit Shipping Tracking"), Quick "Post Campaign" & "Browse Reels" buttons.
+2. **Smart Creator Discovery**:
+   - Search & multi-filter: City/Hyper-Local, Niche Category, Deal Type (`In-Store Visit`, `D2C Shipping`, `Digital UGC`), Price Range (₹500–₹50,000), Verified Metrics Only toggle, Min Engagement Rate %, Min Authenticity Score, Language.
+   - Toggle between **Card Grid View** and **Quick Reel Preview View**.
+   - Each card shows real metrics badges, rate card summary, completed deals count, rating, "Save", "Preview Reels", and **"Book / Invite"** button (no raw contact info exposed).
+3. **Campaign Brief Builder (`/brand/post`)**:
+   - Structured guided form:
+     - Campaign Title & Brand Goal
+     - **Deal Type Toggle**: `Local In-Store Visit` (adds Store Address + Preferred Visit Window) | `D2C Product Shipping` (adds Product Details + Courier SLA note + Shipping Tracking step) | `Digital UGC Video` (no posting needed — video rights transfer for ads)
+     - Deliverable checkboxes (1 Reel, 1 Story, Collab Post, Raw Video Rights)
+     - Budget per Creator (₹) & Number of Creators needed
+     - Script Pointers / Key Talking Points / Do's & Don'ts / Required Hashtags
+     - Submission Deadline & Review Window (48h / 72h configurable)
+     - ASCI `#ad` / Paid Partnership mandatory toggle
+     - Option: "Publish publicly to Creator Board" OR "Invite specific Creator directly".
+4. **Private Review & Public Toggle Studio (`/review/:token` & inside Orders)**:
+   - Play submitted draft reel privately inside a sleek player.
+   - Add timestamped feedback/revision notes (e.g., `0:12 - Please show logo clearer`).
+   - Action buttons: **"Request Revision"** (decrements free revisions), **"Approve Draft"**, **"Approve Live URL & Release Payment"**.
+   - **Signature Feature — Visibility Toggle**:
+     - Switch: **"Keep Private (Brand Only)"** vs **"Approve & Publish to PromotionReel Public Feed"** (DEFAULT IS OFF so secret launches stay private!).
+     - Turning it ON pops a quick confirmation modal ("Making this reel public adds it to the Discovery Feed for social proof & portfolio showcase. Creator contact remains hidden."). Once confirmed, the reel IMMEDIATELY appears live inside `/reels` Public Discovery Feed!
+5. **Escrow Checkout Modal (Booking Flow)**:
+   - Transparent itemized breakdown:
+     - Creator Campaign Fee: ₹X
+     - Platform Commission / Escrow Handling Fee (configurable by Admin, split option): ₹Y
+     - GST (18% placeholder on Platform Fee + note for registered creators): ₹Z
+     - Total Payable Now: ₹Total
+   - Notice: "Funds held securely in Regulated Nodal/Escrow Account (simulated Razorpay Route / Cashfree Easy Split integration — ready for API hookup). Released ONLY after approval or auto-release window."
+   - Payment method selector UI (UPI / Cards / NetBanking simulation) -> completes order into `Funded (Escrow Hold)` status immediately.
+6. **Orders & Escrow Tracker**:
+   - Filter by state (`Funded`, `In Production`, `Draft Submitted`, `Revision Requested`, `Live Link Submitted`, `Approved`, `Disputed`, `Refunded`).
+   - For D2C Shipping orders, show an input to log Courier Name + Tracking ID before the creator countdown starts!
+   - Downloadable/Printable GST-style Tax Invoice modal for every funded/completed campaign.
+   - Raise Dispute button (freezes escrow hold immediately -> alerts Admin Panel!).
+
+==================================================
+6. ANTI-DISINTERMEDIATION IN-APP CHAT
+==================================================
+- Real-time-style threaded messaging per Campaign / Inquiry between Brand and Creator.
+- CRITICAL SECURITY RULE: Implement a real regex sanitizer on message send when campaign status is NOT yet `Funded`:
+  - Detect & mask/warn against: 10-digit Indian phone numbers, emails, `@instagram` handles, `wa.me` / `t.me` / external URLs, UPI IDs (`name@okaxis`, `@ybl`, `@paytm`, etc.), and keywords like "call me", "direct pay", "GPay".
+  - Display a polite inline amber warning banner: "For escrow & payment protection, contact details are hidden until the campaign is funded."
+  - Once status becomes `Funded`, keep chat logged as immutable dispute evidence.
+- Quick system event cards inside chat (e.g., "Escrow Funded ₹3,000", "Draft Submitted", "Revision #1 Requested", "Reel Published to Public Feed").
+
+==================================================
+7. CAMPAIGN & ESCROW STATE MACHINE
+==================================================
+Implement a strict, unified state machine shared across Creator, Brand, and Admin panels:
+- `draft` -> `pending_funding` -> `funded_escrow_hold` -> (`product_shipped` for D2C optional step) -> `in_production` -> `draft_submitted` -> `under_review` -> `revision_requested` (max configurable revisions, default 2) -> `live_link_submitted` -> `approved` -> `settled_released`
+- Side branch: From `funded_escrow_hold` / `draft_submitted` / `under_review` / `revision_requested` / `live_link_submitted` -> **`disputed_funds_frozen`** -> Admin arbitration -> `resolved_released` | `resolved_partial_split` | `resolved_refunded`
+- Cancel / Refund path before work begins (`funded_escrow_hold` -> `cancelled_refunded`).
+- Persist timestamped state history log (`auditTrail[]`) for every order so all 3 panels show exact activity history.
+
+==================================================
+8. PROTECTED SUPER ADMIN PANEL (`/admin/*`)
+==================================================
+Design an executive, ultra-organized SaaS command center with dedicated sidebar & real-time persisted mutations affecting Creator/Brand panels immediately:
+
+1. **Overview & KPIs**:
+   - Cards: Total GMV (₹), Net Platform Revenue (₹), Current Funds Locked in Escrow (₹), Active Creators, Active Brands, Pending KYC Approvals, Open Disputes, Reported Reels.
+   - Clean responsive analytics charts (Recharts or SVG charts): Monthly GMV vs Platform Commission bar/area chart, Deal Type breakdown donut (Local Visit vs D2C vs UGC), Funnel conversion mini-metrics.
+   - Urgent Action Queue table (KYC pending, Disputes over 24h SLA, Auto-Approve queue).
+2. **Users & KYC/KYB Verification Queue**:
+   - Tabs: All Creators | All Brands | Pending KYC | Verified | Suspended.
+   - Search & filter by City, Role, Status.
+   - Drawer/Modal showing Creator profile, PAN number & status, Bank/UPI details, Social OAuth simulated verification metrics, Authenticity Score gauge.
+   - Actions: **Approve KYC**, **Reject KYC (with reason)**, **Grant/Revoke Verified Badge**, **Suspend / Unsuspend User**, Adjust Creator Note.
+3. **Reel Feed & Content Moderation**:
+   - Tabs: Public Showcase Feed | Pending Review | User Reports / Flags | Hidden / Removed.
+   - Preview reel, inspect caption, `#ad` ASCI disclosure badge status, Brand Approval status, reporter reason.
+   - Actions: **Approve & Feature on Home**, **Hide from Public Feed**, **Remove / Takedown (with reason)**, **Dismiss Report**.
+4. **Campaigns & Double-Entry Escrow Ledger**:
+   - Full searchable ledger table mirroring double-entry accounting concepts:
+     Order ID | Timestamp | Brand -> Creator | Deal Type | Gross Campaign Fee (₹) | Commission % & Amount (₹) | GST 18% (est., on commission) | TDS (est., excl. GST) | Net Creator Payout (₹) | Escrow Status | PA Split Ref (simulated).
+   - Summary reconciliation bar: Total Inflow = Held in Escrow + Released to Creators + Refunded + Platform Fees/Taxes.
+   - Row actions: View Full State Audit Trail, **Freeze Hold**, **Force Release Payout**, **Issue Refund**, **Export CSV** (real browser CSV download!).
+   - Clear compliance notice banner: "Double-entry ledger & tax estimates shown for architecture preview. Connect Razorpay Route / Cashfree Easy Split nodal accounts + verify GST/TDS sections & rates with a Chartered Accountant before processing real money."
+5. **Dispute Resolution Center**:
+   - Split-screen arbitration console listing Open / Under Review / Resolved disputes with SLA countdown badges (`24h triage` / `72h arbitration`).
+   - Left pane: Complete evidence bundle (Campaign Brief, Deal Type, Courier Tracking if D2C, Draft Video preview, Live URL, immutable Chat Log, Audit Timeline, uploaded proof files).
+   - Right pane: Admin Decision Panel:
+     - **Release 100% to Creator**
+     - **Refund 100% to Brand**
+     - **Custom Partial Split** (interactive percentage slider e.g. 60% Creator / 40% Brand with instant live INR preview showing commission handling!)
+     - Mandatory Internal Resolution Note -> immediately updates Order state, Ledger balances, and inserts resolution alert into Chat!
+6. **Platform Settings & Configuration (Live Reactive!)**:
+   - **Commission & Fees**: Default Platform Commission % (default `15%`), Fee Mode toggle (`Deduct from Creator` | `Add on Top for Brand` | `Split 50/50`), Minimum Campaign Budget (`₹500`).
+   - **Escrow & Workflow Rules**: Auto-Approve Review Timer (`48` or `72` hours), Max Free Revisions (`2`), Max Video Upload Guidelines (`60s` / `720p`), Require ASCI `#ad` Checkbox toggle.
+   - **Catalog Managers**: Add/Remove Niches/Categories & Active Cities (immediately reflects in filters across the app!).
+   - **Tax Config (Configurable Placeholders)**: GST Rate % (`18%`), TDS Rate Individual/Contract (`1%` / `2%` / `10%` toggles), Missing-PAN Fallback TDS % (`20%`). Include clear "Consult CA" disclaimer.
+   - **Home & Announcements**: Editable site-wide alert banner text + toggle, Referral Reward amount toggle.
+7. **Broadcast Notifications & System Audit Log**:
+   - Send announcement notification to: All Creators | All Brands | Specific User.
+   - Immutable timestamped table of Admin actions (KYC approvals, takedowns, refunds, fee edits, dispute rulings).
+
+==================================================
+9. REALISTIC PRE-SEEDED INDIAN DEMO DATA
+==================================================
+Seed LocalStorage automatically on first launch with rich, realistic Indian data so every screen looks alive immediately (with a "Reset Demo Data" button in Settings/Admin):
+- **Creators (8+)**: Realistic Indian micro-creators (2K to 48K followers) across Mumbai, Navi Mumbai, Pune, Delhi, Bengaluru, Jaipur — spanning Food & Cafe, Beauty/Skincare, Tech & Repair, Fashion, Fitness, Local Lifestyle. Include mixed KYC statuses (`Verified`, `Pending`, `Missing PAN`), varied authenticity scores (e.g., 92, 87, 61 warning), and realistic rates (₹800 to ₹8,500).
+- **Brands (5+)**: Mix of Local Service Businesses (e.g., "BrewHouse Cafe — Navi Mumbai", "Aura Glow Salon — Pune", "QuickFix Laptop Care — Mumbai") and D2C Brands (e.g., "PureHerb Skincare", "CrunchBite Makhana Co.").
+- **Public Reels (8+)**: Pre-approved vertical 9:16 animated visual showcase reels with crisp category tags, brand-approved labels, likes, views, captions, `#ad` tags, and distinct visual themes/thumbnails so scrolling `/reels` feels vibrant and instant with ZERO broken media links.
+- **Campaigns / Orders (8+)**: Cover ALL major workflow states so every dashboard tab has meaningful items right away:
+  - 2 Open briefs creators can apply to
+  - 1 `funded_escrow_hold` (D2C awaiting courier tracking)
+  - 1 `in_production`
+  - 1 `under_review` (Brand can click "Make Public" right away and see it appear in `/reels`!)
+  - 1 `revision_requested`
+  - 1 `disputed_funds_frozen` (visible in Admin Dispute Center with realistic brief + chat log!)
+  - 2 `settled_released` (showing full ledger math, GST/TDS line items & invoices)
+- **2 User-Reported Reels** waiting inside Admin Moderation Queue.
+- **2 Pending KYC Requests** waiting inside Admin KYC Queue.
+
+==================================================
+10. CLEAN CODE ARCHITECTURE & PRODUCTION READINESS
+==================================================
+- Organize cleanly into modular files:
+  - `types/` (strict TypeScript interfaces for User, Profile, CreatorMetrics, RateCard, Reel, Campaign, Order, LedgerEntry, Dispute, Message, PlatformSettings, AuditLog)
+  - `data/seedData.ts`
+  - `services/` (clean abstraction layers using LocalStorage + React Context/Reducer so backend swap is effortless: `authService`, `reelService`, `campaignService`, `escrowLedgerService`, `chatService`, `adminService`)
+  - `utils/` (INR currency formatter, tax/commission calculator, anti-leakage regex sanitizer, CSV exporter, PAN/GSTIN validators)
+  - `components/` (reusable design system components, VideoCard/ReelPlayer, EscrowModal, InvoiceModal, RoleSwitcher)
+  - `pages/` (Landing, Auth/Onboarding, PublicReels, Creator panel views, Brand panel views, PrivateReview, Admin panel views, Legal modals)
+- Add concise inline `// TODO(production):` comments precisely marking backend integration points:
+  1. Firebase Auth (Phone/Email OTP) + Firestore Security Rules
+  2. Cloudflare R2 or Bunny Stream (zero/low-egress video hosting + server-side 720p FFmpeg transcoding)
+  3. Meta Instagram Graph API & YouTube Data API v3 (server-side OAuth PKCE + encrypted token refresh)
+  4. Razorpay Route (`on_hold: true`) / Cashfree Easy Split (nodal escrow holds, webhooks, split transfers & reversals)
+  5. Server-side RBAC enforcement for Admin routes & double-entry ledger updates
+  6. Formal DPDP consent logging & CA-verified GST/TDS engine
+
+DELIVERABLE EXPECTATIONS:
+- Build ALL screens, forms, state transitions, role guards, filters, modals, calculators, CSV exports, and live persistence completely — NO dead buttons, NO "Coming soon" stub tabs, NO placeholder lorem ipsum.
+- Ensure visual polish, smooth Framer Motion transitions, zero TypeScript/console errors, and seamless mobile + desktop layout. Start building now.
